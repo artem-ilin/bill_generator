@@ -1,0 +1,35 @@
+name: Build exe
+
+on:
+  push:
+    tags:
+      - "v*"
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - run: pip install -r requirements.txt pyinstaller
+
+      - run: pyinstaller --onefile --console --name bill_generator bill_generator.py
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: bill_generator
+          path: dist/bill_generator.exe
+
+      - if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/bill_generator.exe
