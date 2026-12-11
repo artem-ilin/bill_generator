@@ -6,6 +6,7 @@ from datetime import datetime
 from dateutils import relativedelta
 import locale
 import logging
+import math
 import os
 from openpyxl import load_workbook
 from openpyxl.utils import column_index_from_string
@@ -72,7 +73,7 @@ class BillGenerator:
             row = statement[row_index]
             if self.is_valid(row):
                 debt = float(self.get_value(row, self.statement_columns.DEBT))
-                debt_months = int(self.get_value(row, self.statement_columns.DEBT_MONTHS))
+                debt_months = math.floor(self.get_value(row, self.statement_columns.DEBT_MONTHS) + 0.5)
                 bill_months = self.get_bill_months(today, debt_months)
 
                 context = {
